@@ -1,0 +1,45 @@
+# CI: format, validate and lint the Terraform. No plan or apply, no AWS credentials.
+name: Terraform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v4
+      - name: Format check
+        run: terraform fmt -check -recursive
+      # Validate every module and the example (each needs its own init).
+      - name: Validate all directories
+        run: |
+          set -e
+          for dir in modules/* examples/complete; do
+            echo "== $dir =="
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+          done
+
+  tflint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: terraform-linters/setup-tflint@v6
+      - run: tflint --recursive
+
+  tfsec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Static security scan of the Terraform. aquasecurity/tfsec-action is third-party;
+      # pin it to a SHA in a real setup (see ci-security-pipeline/docs/pinning-actions.md).
+      - uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          soft_fail: true

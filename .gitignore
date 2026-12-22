@@ -1,0 +1,11 @@
+# File di stato di Terraform: possono contenere valori sensibili, non committarli
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+# Variabili con valori reali (usa .tfvars.example come modello)
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json

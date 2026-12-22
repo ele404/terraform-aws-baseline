@@ -1,0 +1,8 @@
+# Copia questo file in terraform.tfvars e compila i valori.
+# terraform.tfvars e' nel .gitignore: non finisce nei commit.
+
+region         = "eu-west-1"
+project        = "baseline-lab"
+bucket_suffix  = "change-me-123456"   # qualcosa di unico al mondo (es. le tue iniziali + numero)
+monthly_budget = "10"
+budget_emails  = ["you@example.com"]
