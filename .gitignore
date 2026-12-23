@@ -6,6 +6,8 @@
 # Variabili con valori reali (usa .tfvars.example come modello)
 *.tfvars
 !*.tfvars.example
+# un piano salvato contiene gli stessi valori dello stato
+*.tfplan
 crash.log
 override.tf
 override.tf.json

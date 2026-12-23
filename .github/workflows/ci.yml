@@ -13,8 +13,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: hashicorp/setup-terraform@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
       - name: Format check
         run: terraform fmt -check -recursive
       # Validate every module and the example (each needs its own init).
@@ -30,16 +32,18 @@ jobs:
   tflint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: terraform-linters/setup-tflint@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
       - run: tflint --recursive
 
   tfsec:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      # Static security scan of the Terraform. aquasecurity/tfsec-action is third-party;
-      # pin it to a SHA in a real setup (see ci-security-pipeline/docs/pinning-actions.md).
-      - uses: aquasecurity/tfsec-action@v1.0.3
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      # Blocca la CI su qualunque finding non accettato con un #tfsec:ignore motivato nel codice.
+      # Non aggiungere "soft_fail: false": l'action guarda solo se il valore c'e', e lo attiverebbe.
+      - uses: aquasecurity/tfsec-action@b466648d6e39e7c75324f25d83891162a721f2d6 # v1.0.3
         with:
-          soft_fail: true
+          version: v1.28.14

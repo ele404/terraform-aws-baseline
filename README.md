@@ -79,7 +79,7 @@ What has been run, and with what:
 
 - `fmt -check -recursive`, `init -backend=false` and `validate` on every module and on the example, with OpenTofu 1.13 and the AWS provider 5.100 (the same `~> 5.0` range the modules ask for). OpenTofu reads the same HCL as Terraform, but it is not HashiCorp's binary: the CI runs the real `terraform` on every push.
 - `tflint --recursive` with the default ruleset: no findings.
-- `tfsec` and `checkov`: no findings left except the ones accepted on purpose, listed below.
+- `tfsec` and `checkov`: no findings left except the ones accepted on purpose, listed below. In CI tfsec is a gate: a finding without a written exception fails the build. checkov is run by hand.
 
 - `apply` and `destroy` of the complete example against [moto](https://github.com/getmoto/moto), an emulator of the AWS APIs: every resource was created and destroyed, the IAM policy came out with the real account ID and a literal `${aws:username}`, the instance with IMDSv2 required and no public IP. aws-security-audit run on the result reported no findings. (The budget is the exception: moto does not implement one call the provider makes after creating it.)
 
@@ -116,6 +116,10 @@ The code is scanned with tfsec and checkov. Each finding accepted on purpose is 
 | `CKV_AWS_144`, `CKV2_AWS_62` (checkov) | `secure-bucket` | Cross-region replication doubles the cost; event notifications are not needed by this module. |
 | `CKV_AWS_394` (checkov) | `network` | Only the first `az_count` zones are used, so a new Availability Zone does not change the result. |
 | `aws-iam-no-policy-wildcards` | `iam-baseline` | `iam:ListVirtualMFADevices` and `iam:GetAccountPasswordPolicy` do not accept a resource ARN, so AWS's own example uses `*` for them; `CreateVirtualMFADevice` allows any device name in this account, as in that example. Every other action is scoped to the user's own ARN in this account. |
+
+### Keep out of Git
+
+State files, saved plans and `terraform.tfvars` contain real values: the `.gitignore` covers their usual names. The provider lock file is ignored too, because these are modules to copy from; in a real root configuration commit `.terraform.lock.hcl`, so everyone gets the same provider build.
 
 ## License
 
